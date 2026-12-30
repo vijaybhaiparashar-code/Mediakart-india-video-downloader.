@@ -1,0 +1,47 @@
+name: Mediakart APK Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Extract Project
+        run: |
+          mkdir app
+          unzip Mediakart_India_Video_Studio_Starter*.zip -d app
+
+      - name: Create Android Project
+        working-directory: app
+        run: |
+          flutter create --platforms=android --org com.mediakart .
+          flutter pub get
+
+      - name: Build APK
+        working-directory: app
+        run: flutter build apk --debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mediakart-India-APK
+          path: app/build/app/outputs/flutter-apk/app-debug.apk
